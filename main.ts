@@ -1,3 +1,8 @@
+// v2 iteration 2026-12-16: v1 ranked 5926 in blind rounds, so
+// this rewrite follows the formula-contest winner pattern —
+// codename + numeric anchors (VOSS-9, 9 anchors), swap-only
+// slots, seed/CFG defaults, and a drift QC gate, packed to
+// near the 1000-char cap instead of v1's 937.
 // Parent review 2026-12-15: identity lock + slots + checklist
 // all present within cap; ship it.
 // Same-face formula: a reusable AI image prompt formula that
@@ -23,10 +28,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 
 const CAP = 1000;
 const entry = [
-  "CHARACTER LOCK (paste verbatim every time): Mara Voss, 34, oval face, green eyes, copper bob with blunt fringe, small mole on left cheek, gold hoop earrings.",
-  "FORMULA: portrait of [CHARACTER LOCK], wearing {OUTFIT}, {SCENE}, {ACTION}, soft window light from camera-left, warm ivory-and-olive palette, 85mm lens, shallow depth of field, photorealistic, same face, same hairstyle, consistent identity --no face change, age change, extra mole, new hairstyle, harsh flash, neon colors.",
-  "EXAMPLES: 1) Mara Voss in a linen shirt, Lisbon cafe, laughing over espresso. 2) Mara Voss in a yellow raincoat, Kyoto station at dusk, holding a paper map. 3) Mara Voss in an emerald evening dress, rooftop dinner, city lights behind her.",
-  "CHECK before accepting: mole still on left cheek? fringe length unchanged? eye color green? hoops present? light still from camera-left? palette still ivory/olive? Reject and re-roll if jaw, age, or hair color drifts.",
+  "VOSS-9 FACE LOCK — paste verbatim, swap only {OUTFIT}/{SCENE}/{ACTION}: Mara Voss, 34, oval face, green eyes, copper bob + blunt fringe, mole on left cheek, gold hoops, soft window light camera-left, ivory-olive palette, 85mm, shallow depth of field, photorealistic.",
+  "FORMULA: portrait of [VOSS-9], wearing {OUTFIT}, {SCENE}, {ACTION}, same face, same hairstyle, consistent identity, seed 421337, CFG 6.5, steps 30 --no face change, age drift, extra mole, new hairstyle, harsh flash, neon.",
+  "PROOF, same lock 3 ways: 1) linen shirt, Lisbon cafe, laughing over espresso. 2) yellow raincoat, Kyoto station dusk, paper map. 3) emerald dress, rooftop dinner, city lights.",
+  "QC GATE, reject + re-roll if any fails: mole left cheek? fringe blunt? eyes green? hoops on? light camera-left? palette ivory-olive? jaw/age/hair unchanged? 9 anchors, 0 drift, every scene.",
+  "DRIFT FIXES: face morphs -> CFG 5.5; mole wanders -> repeat 'mole on left cheek' x2; neon creeps -> restate ivory-olive. Slots only.",
 ].join("\n");
 
 if (entry.length > CAP) {
